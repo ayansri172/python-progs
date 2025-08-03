@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Jarvis Web App</title>
+<style>
+  body {
+    background: #0b0f1a;
+    color: #0ff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    padding: 2rem;
+  }
+  h1 {
+    margin-bottom: 1rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  #output {
+    background: #011627;
+    border: 2px solid #0ff;
+    border-radius: 10px;
+    width: 100%;
+    max-width: 600px;
+    min-height: 120px;
+    padding: 1rem;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    white-space: pre-wrap;
+  }
+  #inputContainer {
+    display: flex;
+    width: 100%;
+    max-width: 600px;
+  }
+  #commandInput {
+    flex-grow: 1;
+    font-size: 1.2rem;
+    padding: 0.5rem 1rem;
+    border: 2px solid #0ff;
+    border-radius: 10px 0 0 10px;
+    background: #011627;
+    color: #0ff;
+    outline: none;
+  }
+  #commandInput::placeholder {
+    color: #0aa;
+  }
+  #sendBtn {
+    background: #0ff;
+    border: none;
+    color: #011627;
+    font-weight: 700;
+    padding: 0 1.5rem;
+    border-radius: 0 10px 10px 0;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #sendBtn:hover {
+    background: #0cc;
+  }
+  #info {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #0aa;
+  }
+</style>
+</head>
+<body>
+
+<h1>Jarvis Web Assistant</h1>
+<div id="output">Press Spacebar to start listening or type a command below.</div>
+
+<div id="inputContainer">
+  <input
+    type="text"
+    id="commandInput"
+    placeholder="Type your command here..."
+    autocomplete="off"
+  />
+  <button id="sendBtn">Send</button>
+</div>
+
+<div id="info">Tip: Press Spacebar to speak your command.</div>
+
+<script>
+  const output = document.getElementById("output");
+  const input = document.getElementById("commandInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  // Initialize speech synthesis engine
+  const synth = window.speechSynthesis;
+
+  // Function to speak text
+  function speak(text) {
+    output.textContent += `\n\nJarvis: ${text}`;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1; // Normal speed
+    synth.speak(utterance);
+  }
+
+  // Command handler
+  function handleCommand(command) {
+    command = command.toLowerCase().trim();
+    output.textContent += `\n\nYou: ${command}`;
+
+    if (!command) {
+      speak("Please say or type a command.");
+      return;
+    }
+
+    if (command.includes("hello")) {
+      speak("Hello Boss, how can I help you?");
+    } else if (command.includes("turn on fan")) {
+      speak("Fan is now turned ON");
+    } else if (command.includes("turn off fan")) {
+      speak("Fan is now turned OFF");
+    } else if (command.includes("what's the time") || command.includes("what is the time")) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      speak(`The current time is ${timeStr}`);
+    } else if (command.includes("what's the date") || command.includes("what is the date")) {
+      const today = new Date();
+      speak(`Today's date is ${today.toDateString()}`);
+    } else if (command.startsWith("play song")) {
+      const song = command.replace("play song", "").trim();
+      if (song) {
+        speak(`Playing ${song} on YouTube`);
+        const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(song)}`;
+        window.open(url, "_blank");
+      } else {
+        speak("Please tell me the song name to play.");
+      }
+    } else if (command.includes("open google")) {
+      speak("Opening Google");
+      window.open("https://www.google.com", "_blank");
+    } else if (command.includes("open youtube")) {
+      speak("Opening YouTube");
+      window.open("https://www.youtube.com", "_blank");
+    } else if (command.includes("exit") || command.includes("bye")) {
+      speak("Goodbye, Boss. Powering down Jarvis.");
+      // Optional: you can disable inputs here if you want to "exit"
+    } else {
+      speak("Sorry, I did not understand that command.");
+    }
+  }
+
+  // Speech Recognition Setup
+  function startListening() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      output.textContent = "⚠️ Speech Recognition API not supported in this browser.";
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.start();
+    output.textContent = "🎧 Listening...";
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      output.textContent = "✅ You said: " + transcript;
+      handleCommand(transcript);
+    };
+
+    recognition.onerror = (event) => {
+      output.textContent = "❌ Error: " + event.error;
+      console.error("Speech recognition error:", event.error);
+    };
+
+    recognition.onspeechend = () => {
+      recognition.stop();
+      output.textContent += " (Stopped listening)";
+    };
+  }
+
+  // Event Listeners
+  sendBtn.addEventListener("click", () => {
+    const cmd = input.value;
+    if (cmd) {
+      handleCommand(cmd);
+      input.value = "";
+    }
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendBtn.click();
+    }
+  });
+
+  // Spacebar starts speech recognition
+  document.body.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && !synth.speaking) {
+      e.preventDefault();
+      startListening();
+    }
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2 @@
+thislist = ("apple","cherry","banana")
+print (thislist[-1])

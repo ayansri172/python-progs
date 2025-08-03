@@ -1,0 +1,29 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Create main window
+root = tk.Tk()
+root.title("Windows 10 Simulation")
+root.geometry("800x600")
+root.configure(bg="skyblue")
+
+# Simulated taskbar
+taskbar = tk.Frame(root, bg="gray20", height=40)
+taskbar.pack(side="bottom", fill="x")
+
+# Simulated Start Button
+def open_start_menu():
+    messagebox.showinfo("Start Menu", "Start Menu opened (simulation)")
+
+start_button = tk.Button(taskbar, text="Start", command=open_start_menu, bg="gray30", fg="white")
+start_button.pack(side="left", padx=5, pady=5)
+
+# Simulated Desktop Icon
+def open_app():
+    messagebox.showinfo("App", "This is a simulated app.")
+
+desktop_icon = tk.Button(root, text="My App", command=open_app, bg="lightgray")
+desktop_icon.place(x=100, y=100, width=80, height=80)
+
+# Run the app
+root.mainloop()

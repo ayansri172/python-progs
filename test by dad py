@@ -1,0 +1,11 @@
+x = 10
+int (input ("Enter a number x :"))
+
+y = 3
+int (input ("Enter a number y :"))
+
+z = int (input ("Enter the add"))
+
+
+k(z=1)
+print (x+y) #Sum of number

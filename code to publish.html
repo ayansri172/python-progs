@@ -1,0 +1,230 @@
+import speech_recognition as sr
+import pyttsx3
+from datetime import datetime
+import webbrowser
+import os
+import platform
+import random
+from PIL import Image
+import getpass
+import operator
+
+# 🔐 Password check
+correct_password = "blackboss"
+typed_password = getpass.getpass("Enter password to start Phoenix: ")
+
+if typed_password != correct_password:
+    print("❌ Access denied.")
+    exit()
+else:
+    print("✅ Access granted.")
+
+# 📢 Voice Setup
+engine = pyttsx3.init()
+engine.setProperty('rate', 150)
+
+def speak(text):
+    print("PHOENIX:", text)
+    engine.say(text)
+    engine.runAndWait()
+
+def listen():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("🎧 Listening...")
+        audio = r.listen(source)
+    try:
+        cmd = r.recognize_google(audio).lower()
+        print("✅ You said:", cmd)
+        return cmd
+    except:
+        speak("I didn't catch that.")
+        return ""
+
+# 👤 Personal Info
+user = "boss"
+user_name = "Ayan"
+birthday = "17-02"
+
+# 📷 Show startup graphic
+try:
+    img = Image.open("hello.png")
+    img.show()
+  
+except Exception as e:
+    speak("Sorry, I couldn't display the welcome graphic.")
+    print("Error showing image:", e)
+
+# 🎉 Greet User
+today = datetime.now().strftime("%d-%m")
+speak(f"Welcome back, {user_name}.")
+if today == birthday:
+    speak(f"Happy Birthday, {user_name}! 🎉 You're amazing!")
+
+
+# 🤣 Jokes and Riddles
+jokes = [
+    "Why don't scientists trust atoms? Because they make up everything!",
+    "What do you call fake spaghetti? An im-pasta.",
+    "Why was the math book sad? Because it had too many problems.",
+    "Why can't your nose be 12 inches long? Because then it would be a foot!",
+    "I told my computer I needed a break, and it said: 'Why not take me with you?'"
+]
+
+riddles = [
+    "I’m tall when I’m young, and I’m short when I’m old. What am I? A candle.",
+    "What can travel around the world while staying in the same corner? A stamp.",
+    "The more of me you take, the more you leave behind. What am I? Footsteps.",
+    "What comes once in a minute, twice in a moment, but never in a thousand years? The letter M."
+]
+
+# 🧮 Calculator Function
+def calculate_expression(command):
+    operations = {
+        "plus": operator.add,
+        "minus": operator.sub,
+        "times": operator.mul,
+        "multiplied by": operator.mul,
+        "divided by": operator.truediv,
+        "into": operator.mul,
+        "over": operator.truediv
+    }
+
+    for word, func in operations.items():
+        if word in command:
+            try:
+                parts = command.split(word)
+                num1 = float(parts[0].strip())
+                num2 = float(parts[1].strip())
+                result = func(num1, num2)
+                speak(f"The answer is {result}")
+                return
+            except:
+                speak("Sorry, I couldn't calculate that.")
+                return
+    speak("I didn't understand the math operation.")
+
+# 🟢 Start Phoenix
+while True:
+    command = listen()
+
+    if "hello" in command:
+        speak(f"Hello {user}, how can I help you?")
+
+    elif "turn on fan" in command:
+        speak("Fan is now turned ON")
+
+    elif "turn off fan" in command:
+        speak("Fan is now turned OFF")
+
+    elif "what's the time" in command:
+        now = datetime.now().strftime("%H:%M")
+        speak(f"The current time is {now}")
+
+    elif "what's the date" in command:
+        today = datetime.now().strftime("%d %B %Y")
+        speak(f"Today's date is {today}")
+
+    elif "phoenix search" in command:
+        query = command.replace("phoenix search", "").strip()
+        if query:
+            url = f"https://www.google.com/search?q={query}"
+            webbrowser.open(url)
+            speak(f"Here are results for {query}")
+        else:
+            speak("Please say what you want me to search")
+
+    elif "search wikipedia for" in command:
+        topic = command.replace("search wikipedia for", "").strip()
+        if topic:
+            url = f"https://en.wikipedia.org/wiki/{topic.replace(' ', '_')}"
+            webbrowser.open(url)
+            speak(f"Showing Wikipedia result for {topic}")
+        else:
+            speak("Please say what to search on Wikipedia")
+
+    elif "open google" in command:
+        webbrowser.open("https://www.google.com")
+        speak("Opening Google")
+
+    elif "open youtube" in command:
+        webbrowser.open("https://www.youtube.com")
+        speak("Opening YouTube")
+
+    elif "open whatsapp" in command:
+        webbrowser.open("https://web.whatsapp.com")
+        speak("Opening WhatsApp")
+
+    elif "open facebook" in command:
+        webbrowser.open("https://www.facebook.com")
+        speak("Opening Facebook")
+
+    elif "open instagram" in command:
+        webbrowser.open("https://www.instagram.com")
+        speak("Opening Instagram")
+
+    elif "open twitter" in command:
+        webbrowser.open("https://www.twitter.com")
+        speak("Opening Twitter")
+
+    elif "open amazon" in command:
+        webbrowser.open("https://www.amazon.in")
+        speak("Opening Amazon")
+
+    elif "open flipkart" in command:
+        webbrowser.open("https://www.flipkart.com")
+        speak("Opening Flipkart")
+
+    elif "open github" in command:
+        webbrowser.open("https://www.github.com")
+        speak("Opening GitHub")
+
+    elif "tell me a joke" in command:
+        joke = random.choice(jokes)
+        speak(joke)
+
+    elif "tell me a riddle" in command:
+        riddle = random.choice(riddles)
+        speak(riddle)
+
+    elif "calculate" in command or "what is" in command:
+        calculate_expression(command.replace("what is", "5 into 5").replace("calculate", "").strip())
+
+    elif "open chrome" in command:
+        speak("Opening Google Chrome")
+        os.system("start chrome")
+
+    elif "open code" in command or "open vs code" in command:
+        speak("Opening Visual Studio Code")
+        os.system("code")
+
+    elif "open notepad" in command:
+        speak("Opening Notepad")
+        os.system("notepad")
+
+    elif "close chrome" in command:
+        speak("Closing Google Chrome")
+        os.system("taskkill /im chrome.exe /f")
+
+    elif "close code" in command or "close vs code" in command:
+        speak("Closing Visual Studio Code")
+        os.system("taskkill /im Code.exe /f")
+
+    elif "close notepad" in command:
+        speak("Closing Notepad")
+        os.system("taskkill /im notepad.exe /f")
+
+    elif "shutdown system" in command:
+        speak("Are you sure you want to shut down? Say 'yes' or 'no'.")
+        confirm = listen()
+        if "yes" in confirm:
+            speak("Shutting down the system. Goodbye!")
+            if platform.system() == "Windows":
+                os.system("shutdown /s /t 1")
+            break
+        else:
+            speak("Shutdown cancelled.")
+
+    elif "exit" in command or "bye" in command:
+        speak(f"Goodbye, {user}. Powering down Phoenix.")
+        break

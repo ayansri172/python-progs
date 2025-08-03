@@ -1,0 +1,3 @@
+thislist = ["Ayan","Srivastava","5d"]
+
+print(thislist[1])

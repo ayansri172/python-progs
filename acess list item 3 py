@@ -1,0 +1,5 @@
+thislist = ["apple","my","name","is" ,"ayan"]
+
+print (thislist[2.5])
+
+the item in position 5 is NOT included 
